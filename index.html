@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f4f5fb">
   <title>Profile Card</title>
-
+  <link rel="icon" href="/favicon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css?family=DM+Sans:400,500|Jost:400,500,600,700&display=swap"
@@ -20,10 +20,12 @@
 
     html {
       min-height: 100%;
+      min-height: 100svh;
     }
 
     body {
       min-height: 100vh;
+      min-height: 100svh;
       min-height: 100dvh;
       margin: 0;
       padding: clamp(12px, 4vw, 20px);
@@ -42,13 +44,16 @@
 
     .card {
       --card-height: 450px;
-      width: min(100%, 340px);
+      /* Preserve the original 340px default width; only shrink when the
+         available viewport is narrower than the card plus page padding. */
+      width: min(340px, 100%);
       min-width: 0;
       height: min(var(--card-height), calc(100vh - 32px));
       height: min(var(--card-height), calc(100dvh - 32px));
       min-height: min(360px, calc(100vh - 32px));
       min-height: min(360px, calc(100dvh - 32px));
       max-height: calc(100vh - 32px);
+      max-height: calc(100svh - 32px);
       max-height: calc(100dvh - 32px);
       margin: auto;
       position: relative;
@@ -105,12 +110,19 @@
       transition: all 0.3s ease;
     }
 
+    .card-excerpt {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+      overflow: hidden;
+    }
+
     .card-fullname {
       position: absolute;
       right: 12px;
       bottom: 22px;
       left: 12px;
-      max-height: 2.4em;
       margin: 0;
       overflow: hidden;
       font-size: clamp(16px, 5vw, 22px);
@@ -121,7 +133,8 @@
       display: -webkit-box;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 2;
-      transition: all 0.3s ease;
+      line-clamp: 2;
+      transition: opacity 0.3s ease, color 0.3s ease;
     }
 
     .card-jobtitle {
@@ -205,6 +218,7 @@
       min-height: 0;
       overflow-x: hidden;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
       scrollbar-width: thin;
     }
@@ -449,7 +463,12 @@
       }
     }
 
+    /* Narrow phones: preserve the card's design while protecting its contents. */
     @media (max-width: 360px) {
+      body {
+        padding: 10px;
+      }
+
       .card-content {
         padding: 16px;
       }
@@ -478,7 +497,9 @@
       }
     }
 
-    @media (max-height: 420px) {
+    /* Short viewports and landscape phones:
+       allow the card to use the available height without clipping the page. */
+    @media (max-height: 520px) {
       body {
         align-items: flex-start;
       }
@@ -486,6 +507,63 @@
       .card {
         margin-top: 4px;
         margin-bottom: 4px;
+      }
+
+      .card-header {
+        flex-basis: 160px;
+        height: 160px;
+      }
+
+      .card-avatar {
+        bottom: 48px;
+        width: 76px;
+        height: 76px;
+      }
+
+      .card-fullname {
+        bottom: 20px;
+      }
+
+      .card-jobtitle {
+        bottom: 4px;
+      }
+
+      .card.is-active .card-header {
+        flex-basis: 72px;
+        height: 72px;
+      }
+
+      .card.is-active .card-avatar {
+        bottom: 11px;
+        width: 46px;
+        height: 46px;
+      }
+
+      .card.is-active .card-fullname {
+        bottom: 27px;
+      }
+
+      .card.is-active .card-jobtitle {
+        bottom: 7px;
+      }
+    }
+
+    /* On touch devices, fixed backgrounds can cause repainting and scrolling
+       problems. The background remains visually consistent without attachment: fixed. */
+    @media (hover: none),
+    (pointer: coarse) {
+      body {
+        background-attachment: scroll;
+      }
+    }
+
+    /* Respect devices with a display cutout or rounded-screen safe area. */
+    @supports (padding: max(0px)) {
+      body {
+        padding-left: max(12px, env(safe-area-inset-left));
+        padding-right: max(12px, env(safe-area-inset-right));
+        padding-top: max(12px, env(safe-area-inset-top));
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
       }
     }
 
@@ -555,27 +633,27 @@
           title: "ABOUT",
           content: "Developer interested in building and maintaining software. Works with common tools and focuses on clear, functional code.",
           social: [
-            {name: "GitHub", url: "https://github.com/AshikDavidRoy", icon: "fa-brands fa-github"},
-            {name: "X / Twitter", url: "https://x.com/PhantsmDelirium", icon: "fa-brands fa-twitter"},
-            {name: "LinkedIn", url: "https://www.linkedin.com/in/ashik-david-roy/", icon: "fa-brands fa-linkedin-in"},
-            {name: "LinkedIn", url: "https://codepen.io/Sage-of-Delirium", icon: "fa-brands fa-codepen"}
+            { name: "GitHub", url: "https://github.com/AshikDavidRoy", icon: "fa-brands fa-github" },
+            { name: "X / Twitter", url: "https://x.com/PhantsmDelirium", icon: "fa-brands fa-twitter" },
+            { name: "LinkedIn", url: "https://www.linkedin.com/in/ashik-david-roy/", icon: "fa-brands fa-linkedin-in" },
+            { name: "LinkedIn", url: "https://codepen.io/Sage-of-Delirium", icon: "fa-brands fa-codepen" }
           ]
         },
         experience: {
           title: "PROJECTS",
           timeline: [
-            {title: "vPrompt", description: "AI based prompt searching tool for video footages"},
-            {title: "SJCET Labs", description: "A software that assists college faculties to maintain and manage the laboratory."},
+            { title: "vPrompt", description: "AI based prompt searching tool for video footages" },
+            { title: "SJCET Labs", description: "A software that assists college faculties to maintain and manage the laboratory." },
             // {title: "Worked at Google", description: "App development"},
-            {title: "CodeAtlas", description: "Working on it"}
+            { title: "CodeAtlas", description: "Working on it" }
           ]
         },
         contact: {
           title: "CONTACT",
           info: [
-            {type: "location", icon: "fa-solid fa-location-dot", text: "Keralam,India"},
+            { type: "location", icon: "fa-solid fa-location-dot", text: "Keralam,India" },
             // {type: "phone", icon: "fa-solid fa-phone", text: "(xxx) xxx-xxxx", link: null},
-            {type: "email", icon: "fa-solid fa-envelope", text: "ashikdavidroy2022@gmail.com", link: "mailto:ashikdavidroy2022@gmail.com"}
+            { type: "email", icon: "fa-solid fa-envelope", text: "ashikdavidroy2022@gmail.com", link: "mailto:ashikdavidroy2022@gmail.com" }
           ]
         }
       }
@@ -587,7 +665,7 @@
     }
 
     function renderProfile() {
-      const {profile, sections} = profileDataJson;
+      const { profile, sections } = profileDataJson;
       const cover = document.getElementById("cardCover");
       const avatar = document.getElementById("cardAvatar");
 
@@ -648,7 +726,7 @@
 
         const year = document.createElement("span");
         year.className = "card-item-year";
-        year.textContent = item.year;
+        year.textContent = item.year ?? "";
 
         const title = document.createElement("h4");
         title.className = "card-item-title";
